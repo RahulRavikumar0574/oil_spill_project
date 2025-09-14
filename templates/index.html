@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Oil Spill Detection</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+
+<body class="bg-light">
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/">Ocean Hazard AI</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="py-5 hero-gradient text-white">
+    <div class="container text-center">
+      <h1 class="display-5 fw-bold mb-2">Oil Spill Detection</h1>
+      <p class="lead mb-0">Upload a satellite image to predict the oil spill area. Optionally provide a ground-truth
+        mask to compute metrics.</p>
+    </div>
+  </section>
+
+  <!-- Upload Card -->
+  <div class="container my-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <h5 class="card-title mb-3">Upload Image</h5>
+            <form action="/" method="POST" enctype="multipart/form-data" id="uploadForm">
+              <div class="mb-3 text-start">
+                <label class="form-label">Image (PNG/JPG)</label>
+                <input type="file" name="image" class="form-control" required>
+                <div class="form-text">Recommended: same filename as its mask for automatic matching.</div>
+              </div>
+              <div class="mb-3 text-start">
+                <label class="form-label">Optional Ground-Truth Mask</label>
+                <input type="file" name="gt_mask" class="form-control">
+                <div class="form-text">If provided, metrics (Accuracy, F1, Precision, Recall) will be computed.</div>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-primary px-4 d-inline-flex align-items-center" type="submit" id="uploadBtn">
+                  <span class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true"
+                    id="uploadSpinner"></span>
+                  Upload & Predict
+                </button>
+                <a class="btn btn-outline-secondary" href="/">Reset</a>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="small text-muted mt-3">
+          Your images are processed locally in this demo. For production, secure storage and access control are
+          recommended.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+    <div id="appToast" class="toast align-items-center text-white bg-success border-0" role="alert"
+      aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body">
+          Upload started. Generating prediction...
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+          aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="py-4 bg-white border-top small text-muted">
+    <div class="container d-flex justify-content-between">
+      <span> 2025 Ocean Hazard AI</span>
+      <span>Built with Flask + PyTorch</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const form = document.getElementById('uploadForm');
+    const spinner = document.getElementById('uploadSpinner');
+    const btn = document.getElementById('uploadBtn');
+    const toastEl = document.getElementById('appToast');
+    const toast = toastEl ? new bootstrap.Toast(toastEl) : null;
+
+    form?.addEventListener('submit', function () {
+      spinner?.classList.remove('d-none');
+      btn?.setAttribute('disabled', 'disabled');
+      btn?.classList.add('disabled');
+      toast?.show();
+    });
+  </script>
+</body>
+
+</html>

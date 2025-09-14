@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Results - Oil Spill Detection</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+
+<body class="bg-light">
+  <div class="container text-center mt-4">
+    <h2>Prediction Results</h2>
+    <div class="row mt-4">
+      <div class="col-md-4">
+        <h5>Original Image</h5>
+        <img src="{{ original }}" class="img-fluid rounded shadow">
+      </div>
+      <div class="col-md-4">
+        <h5>Ground Truth Mask</h5>
+        {% if mask %}
+        <img src="{{ mask }}" class="img-fluid rounded shadow">
+        {% else %}
+        <p>No ground truth available.</p>
+        {% endif %}
+      </div>
+      <div class="col-md-4">
+        <h5>Predicted Overlay</h5>
+        <img src="{{ pred }}" class="img-fluid rounded shadow">
+        {% if pred_mask_path %}
+        <div class="mt-2 small"><a href="/{{ pred_mask_path }}" target="_blank">View raw binary mask</a></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="row mt-3">
+      <div class="col-md-4 offset-md-8">
+        {% if pred_heat %}
+        <h6>Probability Heatmap</h6>
+        <img src="{{ pred_heat }}" class="img-fluid rounded shadow">
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="mt-5">
+      {% if acc is not none and f1 is not none and prec is not none and rec is not none %}
+      <h4>Metrics</h4>
+      <ul class="list-group">
+        <li class="list-group-item">Accuracy: {{ acc }}</li>
+        <li class="list-group-item">F1 Score: {{ f1 }}</li>
+        <li class="list-group-item">Precision: {{ prec }}</li>
+        <li class="list-group-item">Recall: {{ rec }}</li>
+      </ul>
+      {% endif %}
+    </div>
+
+    <div class="mt-4">
+      <h4>Risk Level: <span class="badge bg-danger">{{ risk }}</span></h4>
+    </div>
+
+    <div class="mt-4">
+      <h4>Threshold Tuning</h4>
+      <form action="/rethreshold" method="POST" class="text-start">
+        <input type="hidden" name="filename" value="{{ filename }}">
+        <input type="hidden" name="prob_path" value="{{ prob_path }}">
+        <input type="hidden" name="gt_mask_path" value="{{ gt_mask_path }}">
+        <div class="mb-2">
+          <label for="thresholdRange" class="form-label">Threshold: <span id="thVal">{{
+              '%.3f'|format(threshold|default(0.5)) }}</span></label>
+          <input type="range" class="form-range" id="thresholdRange" name="threshold" min="0" max="1" step="0.01"
+            value="{{ threshold|default(0.5) }}"
+            oninput="document.getElementById('thVal').innerText = parseFloat(this.value).toFixed(3)">
+        </div>
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" value="1" id="ppCheck" name="cess" checked>
+          <label class="form-check-label" for="ppCheck">
+            Enable postprocessing (remove small blobs, close holes)
+          </label>
+        </div>
+        <button class="btn btn-outline-primary" type="submit">Update Mask & Metrics</button>
+      </form>
+    </div>
+
+    <div class="mt-4">
+      <h4>Diagnostics</h4>
+      <ul class="list-group">
+        <li class="list-group-item">Threshold: {{ threshold }}</li>
+        <li class="list-group-item">Predicted positives (px): {{ pred_pos_px }}</li>
+        {% if gt_pos_px is not none %}
+        <li class="list-group-item">Ground-truth positives (px): {{ gt_pos_px }}</li>
+        {% endif %}
+        <li class="list-group-item">pred_prob min/mean/max: {{ prob_min }} / {{ prob_mean }} / {{ prob_max }}</li>
+      </ul>
+    </div>
+
+    <div class="mt-5">
+      <h4>Confusion Matrix</h4>
+      {% if cm_path %}
+      <img src="{{ cm_path }}" class="img-fluid rounded shadow">
+      {% else %}
+      <p>No confusion matrix available.</p>
+      {% endif %}
+    </div>
+
+    <div class="mt-5">
+      <a href="/" class="btn btn-secondary">Upload Another Image</a>
+    </div>
+  </div>
+</body>
+
+</html>
